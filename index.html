@@ -154,6 +154,7 @@ pre.share{
 <header>
   <div class="eyebrow">WHITEOUT SURVIVAL // RALLY COMMAND</div>
   <h1>集結管制<span class="sub">FROST PROTOCOL</span></h1>
+  <div style="font-family:var(--mono);font-size:9px;letter-spacing:.28em;color:var(--steel);margin-top:6px">v15 ── 駝鳥、時を制す</div>
   <div class="utcline">UTC <b id="hdrUtc">--:--:--</b>　補正後 <b id="hdrGame">--:--:--</b></div>
 </header>
 
@@ -180,10 +181,13 @@ pre.share{
   </div>
   <label class="fld">出発基準</label>
   <div class="seg" id="segBase">
-    <button class="active" type="button" data-v="rel" onclick="setBase(this)">号令即時</button>
-    <button type="button" data-v="abs" onclick="setBase(this)">着弾時刻指定</button>
+    <button class="active" type="button" data-v="abs" onclick="setBase(this)">着弾時刻指定</button>
+    <button type="button" data-v="rel" onclick="setBase(this)">号令即時</button>
   </div>
-  <div id="absOpt" style="display:none">
+  <div id="absOpt">
+    <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--steel);margin-bottom:6px">
+      現在 <b id="nowDisp" style="color:var(--ice);font-weight:400">--:--:--</b> <span id="nowDispTz">UTC</span>
+    </div>
     <div class="row">
       <div><label class="fld">着弾時刻</label><input type="time" id="tgtTime" step="1"></div>
       <div class="mid">
@@ -250,6 +254,12 @@ function tickClock(){
   var hu=$('hdrUtc'), hg=$('hdrGame');
   if(hu) hu.textContent=hms(d,true);
   if(hg) hg.textContent=hms(new Date(gameNow()),true);
+  var nd=$('nowDisp');
+  if(nd){
+    var utc = $('tgtTz') ? $('tgtTz').value==='utc' : true;
+    nd.textContent=hms(new Date(gameNow()),utc);
+    var ntz=$('nowDispTz'); if(ntz) ntz.textContent=utc?'UTC':'端末';
+  }
 }
 tickClock();
 setInterval(tickClock,250);
@@ -321,7 +331,7 @@ window.onload = function() {
 };
 
 /* ================= settings ================= */
-var mode='sync', base='rel';
+var mode='sync', base='abs';
 function setMode(btn){
   mode=btn.getAttribute('data-v');
   setActive('segMode',btn);
@@ -646,6 +656,7 @@ if(!_isIOS && window.speechSynthesis){
 }
 
 genOpName();
+syncTgtNow();
 </script>
 </body>
 </html>
